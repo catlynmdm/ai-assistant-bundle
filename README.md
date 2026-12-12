@@ -120,7 +120,11 @@ composer require dompdf/dompdf                # PDF reports
 composer require phpoffice/phpspreadsheet     # Excel reports
 ```
 
-**2. Install it** (tables, permissions) and publish its assets:
+**2. Enable it** in `config/bundles.php`, then install it (tables, permissions) and publish its assets:
+
+```php
+Catlyn\AiAssistantBundle\CatlynAiAssistantBundle::class => ['all' => true],
+```
 
 ```bash
 bin/console catlyn:bundle:install CatlynAiAssistantBundle
