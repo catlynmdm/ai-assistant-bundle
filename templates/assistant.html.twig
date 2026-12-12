@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>AI Assistant · Catlyn</title>
+    <link rel="icon" href="{{ asset('bundles/catlynaiassistant/img/ai-assistant.svg') }}" type="image/svg+xml">
+    <link rel="preload" href="{{ asset('bundles/catlynaiassistant/vendor/inter/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('bundles/catlynaiassistant/css/fonts.css') }}">
+    <link rel="stylesheet" href="{{ asset('bundles/catlynaiassistant/css/icons.css') }}">
+    <link rel="stylesheet" href="{{ asset('bundles/catlynaiassistant/css/app.css') }}">
+</head>
+<body class="cai{{ embed ? ' cai--embed' : '' }}">
+    <a class="cai-skip" href="#cai-main">Skip to content</a>
+
+    <header class="cai-topbar">
+        <div class="cai-topbar__inner">
+            <span class="cai-mark" aria-hidden="true"><span class="cai-icon cai-icon--sparkles"></span></span>
+            <div class="cai-brand">
+                <h1 class="cai-brand__title" id="cai-title">AI Assistant</h1>
+                <p class="cai-brand__sub">Answers only about this project · changes wait for your confirmation</p>
+            </div>
+            <div class="cai-topbar__status" id="cai-status" aria-live="polite"></div>
+        </div>
+        <nav class="cai-tabs" aria-label="Assistant sections">
+            <div class="cai-tabs__inner" role="tablist">
+                <button type="button" role="tab" class="cai-tab" data-view="chat"><span class="cai-icon cai-icon--message-square" aria-hidden="true"></span>Chat</button>
+                {% if canConfigure %}
+                <button type="button" role="tab" class="cai-tab" data-view="permissions"><span class="cai-icon cai-icon--shield-check" aria-hidden="true"></span>Permissions</button>
+                <button type="button" role="tab" class="cai-tab" data-view="activity"><span class="cai-icon cai-icon--history" aria-hidden="true"></span>Activity</button>
+                <button type="button" role="tab" class="cai-tab" data-view="setup"><span class="cai-icon cai-icon--settings" aria-hidden="true"></span>Setup</button>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main id="cai-main" class="cai-main" tabindex="-1" aria-busy="true">
+        <div class="cai-loading" role="status">
+            <span class="cai-spinner" aria-hidden="true"></span>
+            Loading the assistant…
+        </div>
+        <noscript><p class="cai-callout cai-callout--error">This page needs JavaScript to work.</p></noscript>
+    </main>
+
+    <div class="cai-toasts" id="cai-toasts" aria-live="polite"></div>
+
+    <script type="application/json" id="cai-config">{{ {
+        api: apiBase,
+        csrf: csrf,
+        adminCsrf: adminCsrf,
+        canConfigure: canConfigure,
+        embed: embed
+    }|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_UNESCAPED_SLASHES'))|raw }}</script>
+    <script src="{{ asset('bundles/catlynaiassistant/js/app.js') }}" defer></script>
+</body>
+</html>

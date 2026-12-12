@@ -1,0 +1,3 @@
+catlyn_ai_assistant:
+    resource: '../../src/Controller/'
+    type: attribute

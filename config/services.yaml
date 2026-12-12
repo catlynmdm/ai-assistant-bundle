@@ -1,0 +1,99 @@
+parameters:
+    env(CATLYN_AI_ASSISTANT_KEY): ''
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    Catlyn\AiAssistantBundle\:
+        resource: '../src/'
+        exclude:
+            - '../src/CatlynAiAssistantBundle.php'
+            - '../src/DependencyInjection/'
+            - '../src/Exception/'
+            - '../src/Integration/'
+            - '../src/Migrations/'
+            - '../src/Controller/'
+            - '../src/Config/Settings.php'
+            - '../src/Config/Policy.php'
+            - '../src/Llm/ModelReply.php'
+            - '../src/Llm/ToolCall.php'
+            - '../src/Llm/AnthropicModel.php'
+            - '../src/Llm/AnthropicSession.php'
+            - '../src/Llm/OpenAiCompatibleModel.php'
+            - '../src/Llm/OpenAiCompatibleSession.php'
+            - '../src/Tool/ToolContext.php'
+            - '../src/Tool/ToolResult.php'
+            - '../src/Tool/WritePlan.php'
+            - '../src/Action/PendingAction.php'
+            - '../src/Catalog/ClassInfo.php'
+            - '../src/Catalog/FieldInfo.php'
+            - '../src/Agent/AssistantReply.php'
+            - '../src/Agent/SystemPrompt.php'
+            - '../src/Security/Actor.php'
+
+    Catlyn\AiAssistantBundle\Controller\:
+        resource: '../src/Controller/'
+        public: true
+        tags: ['controller.service_arguments']
+
+    _instanceof:
+        Catlyn\AiAssistantBundle\Tool\ToolInterface:
+            tags: ['catlyn_ai_assistant.tool']
+
+    Catlyn\AiAssistantBundle\Tool\ToolRegistry:
+        arguments:
+            $tools: !tagged_iterator catlyn_ai_assistant.tool
+
+    Catlyn\AiAssistantBundle\Catalog\CatalogGateway:
+        alias: Catlyn\AiAssistantBundle\Catalog\CatlynCatalogGateway
+
+    Catlyn\AiAssistantBundle\Security\SecretBox:
+        arguments:
+            $encryptionKey: '%env(CATLYN_AI_ASSISTANT_KEY)%'
+            $fallbackSecret: '%kernel.secret%'
+
+    Catlyn\AiAssistantBundle\Security\CsrfGuard:
+        arguments:
+            $adminCsrf: '@?Catlyn\Bundle\AdminBundle\Security\CsrfProtectionHandler'
+
+    Catlyn\AiAssistantBundle\Security\AccessGuard:
+        arguments:
+            $security: '@?security.helper'
+
+    Catlyn\AiAssistantBundle\Config\SettingsRepository:
+        arguments:
+            $db: '@doctrine.dbal.default_connection'
+
+    Catlyn\AiAssistantBundle\Audit\AuditLog:
+        arguments:
+            $db: '@doctrine.dbal.default_connection'
+
+    Catlyn\AiAssistantBundle\Action\PendingActionRepository:
+        arguments:
+            $db: '@doctrine.dbal.default_connection'
+
+    Catlyn\AiAssistantBundle\Export\ExportStore:
+        arguments:
+            $directory: '%kernel.project_dir%/var/catlyn-ai-assistant/exports'
+
+    Catlyn\AiAssistantBundle\Catalog\CatlynCatalogGateway:
+        arguments:
+            $workflows: '@?Catlyn\Workflow\Manager'
+
+    Catlyn\AiAssistantBundle\Agent\Assistant:
+        tags: [{ name: monolog.logger, channel: catlyn_ai_assistant }]
+
+    Catlyn\AiAssistantBundle\Action\ActionExecutor:
+        tags: [{ name: monolog.logger, channel: catlyn_ai_assistant }]
+
+    Catlyn\AiAssistantBundle\Controller\ApiController:
+        public: true
+        tags: ['controller.service_arguments', { name: monolog.logger, channel: catlyn_ai_assistant }]
+
+    Catlyn\AiAssistantBundle\Installer\Installer:
+        public: true
+        arguments:
+            $bundle: "@=service('kernel').getBundle('CatlynAiAssistantBundle')"
