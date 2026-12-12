@@ -30,7 +30,7 @@
         "catlyn/admin-ui-classic-bundle": "^1.0",
         "catlyn/catlyn": "^1.0",
         "doctrine/dbal": "^4.0",
-        "guzzlehttp/guzzle": "^7.9",
+        "guzzlehttp/guzzle": "^7.9 || ^8.6",
         "symfony/console": "^7.4",
         "symfony/framework-bundle": "^7.4",
         "symfony/http-client": "^7.4",
